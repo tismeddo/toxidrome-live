@@ -220,3 +220,15 @@ h1.slide-title { font-family: var(--display); font-weight: 600; font-size: 60px;
 .lobby-board .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lobby-board .sc { font-family: var(--display); font-size: 28px; font-weight: 700; text-align: right; }
 .lobby-board .more { color: var(--muted); font-size: 17px; margin-top: 10px; }
+
+/* standings trail */
+#trail { left: 20px; right: 20px; top: 74px; bottom: 14px; transform: none; width: auto;
+  display: flex; flex-direction: column; overflow: hidden; padding: 20px 28px 16px; }
+#trail h2 { font-family: var(--display); font-weight: 600; font-size: 38px; margin: 0; }
+.trail-sub { color: var(--muted); font-size: 18px; margin: 4px 0 10px; }
+.trail-chart { display: block; width: 100%; flex: 1 1 auto; min-height: 0; }
+.trail-ax { fill: var(--dim); font-family: var(--display); font-size: 20px; }
+.trail-name { fill: var(--ink); font-family: var(--body); font-size: 19px; font-weight: 700; }
+.trail-score { fill: var(--muted); font-family: var(--display); font-size: 22px; }
+.trail-note { color: var(--dim); font-size: 15px; margin: 2px 0 0; }
+.trail-leaders { color: var(--muted); font-size: 17px; margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }

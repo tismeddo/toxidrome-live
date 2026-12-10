@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=202610241801">
-<link rel="stylesheet" href="css/host.css?v=202610241801">
-<script src="js/config.js?v=202610241801"></script>
-<script src="vendor/qr.js?v=202610241801"></script>
+<link rel="stylesheet" href="css/base.css?v=202612101538">
+<link rel="stylesheet" href="css/host.css?v=202612101538">
+<script src="js/config.js?v=202612101538"></script>
+<script src="vendor/qr.js?v=202612101538"></script>
 </head>
 <body class="host">
 <div id="viewport">
@@ -43,6 +43,7 @@
       </div>
     </div>
     <div id="join-pop" class="overlay hidden"></div>
+    <div id="trail" class="overlay hidden"></div>
     <div id="help" class="overlay hidden">
       <h2>Presenter keys</h2>
       <dl>
@@ -50,7 +51,8 @@
         <dt>←  PgUp</dt><dd>Back one slide</dd>
         <dt>E</dt><dd>End the round now and reveal the answer (same as → during a round)</dd>
         <dt>J</dt><dd>Show or hide the join QR code</dd>
-        <dt>H</dt><dd>Hide or show live answer counts during a round</dd>
+        <dt>S</dt><dd>Standings trail: who led after each question</dd>
+        <dt>H</dt><dd>Show the live answer counts during a round (hidden by default, so the room is not swayed)</dd>
         <dt>L</dt><dd>Back to the lobby (same as the Home button)</dd>
         <dt>F</dt><dd>Full screen</dd>
         <dt>Esc</dt><dd>Close a card or this panel</dd>
@@ -58,6 +60,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/host.js?v=202610241801"></script>
+<script type="module" src="js/host.js?v=202612101538"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-import { createBackend, backendMode } from "./backend.js?v=202610241801";
-import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, ROUND_MS, scoreFor, standings } from "./slides.js?v=202610241801";
-import { REFERENCE_LIST } from "./refs.js?v=202610241801";
-import { chipIdsFor, renderChips, closeCard, cardOpen, openCard } from "./evidence.js?v=202610241801";
-import { REFS } from "./refs.js?v=202610241801";
+import { createBackend, backendMode } from "./backend.js?v=202612101538";
+import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, ROUND_MS, scoreFor, standings } from "./slides.js?v=202612101538";
+import { REFERENCE_LIST } from "./refs.js?v=202612101538";
+import { chipIdsFor, renderChips, closeCard, cardOpen, openCard } from "./evidence.js?v=202612101538";
+import { REFS } from "./refs.js?v=202612101538";
 
 const MODE = backendMode();
 const SKEY = "toxlive-host-v1-" + MODE;
@@ -28,7 +28,7 @@ let idx = -1;                  // -1 = lobby
 let rounds = {};               // qid -> "open" | "done"  (round lifecycle)
 let views = {};                // qid -> "revealed" | "board"  (what a finished question shows now)
 let players = {}, scores = {}, results = {}, state = null, live = {};
-let unsubLive = null, raf = null, revealing = false, showLive = true, botTimers = [];
+let unsubLive = null, raf = null, revealing = false, showLive = false, botTimers = [];  // counts stay hidden so the room is not swayed
 
 /* ---------------- stage scaling ---------------- */
 function fit() {
@@ -56,7 +56,7 @@ fit();
     else if (SLIDES[idx]?.type === "question" && rounds[SLIDES[idx].id] === "open") updateLive(SLIDES[idx]);
   });
   api.on(`games/${pin}/scores`, v => { scores = v || {}; if (isFinal()) render(); });
-  api.on(`games/${pin}/results`, v => { results = v || {}; });
+  api.on(`games/${pin}/results`, v => { results = v || {}; if (!$("#trail").classList.contains("hidden")) renderTrail(); });
   api.on(`games/${pin}/state`, v => { state = v; });
   api.onConnection(ok => { const c = $("#conn"); c.textContent = ok ? "" : "Reconnecting…"; c.className = ok ? "" : "conn-bad"; });
   const cur = SLIDES[idx];
@@ -164,7 +164,7 @@ async function publishState() {
 }
 function closeOverlays() {
   if (cardOpen()) { closeCard(); return true; }
-  for (const id of ["#help", "#join-pop"]) if (!$(id).classList.contains("hidden")) { $(id).classList.add("hidden"); return true; }
+  for (const id of ["#help", "#join-pop", "#trail"]) if (!$(id).classList.contains("hidden")) { $(id).classList.add("hidden"); return true; }
   return false;
 }
 
@@ -243,10 +243,18 @@ function startTimer(q) {
   $("#stage").classList.add("round-open");
   const cv = $("#trace"), ctx = cv.getContext("2d");
   const W = cv.width, H = cv.height;
-  const ecg = t => { // one synthetic beat per second, t in [0,1)
-    const g = (m, s, a) => a * Math.exp(-((t - m) ** 2) / (2 * s * s));
-    return g(0.18, 0.025, 0.12) + g(0.30, 0.008, -0.12) + g(0.33, 0.010, 1) + g(0.36, 0.010, -0.25) + g(0.58, 0.045, 0.22);
+  // Second-degree AV block, Mobitz type II: the PR interval never varies, and then a
+  // P wave conducts nothing at all. 4:3 conduction, so three dropped beats per strip.
+  const BEATS = 12, DROP_EVERY = 4, P_AT = 0.10, PR = 0.17;
+  const ecg = u => {                                      // u = 0..1 across the strip
+    const pos = u * BEATS, beat = Math.floor(pos), t = pos - beat;
+    const g = (m, sd, amp) => amp * Math.exp(-((t - m) ** 2) / (2 * sd * sd));
+    const pWave = g(P_AT, 0.026, 0.17);                   // the P wave is always on time
+    if (beat % DROP_EVERY === DROP_EVERY - 1) return pWave;   // ...and here it conducts nothing
+    const r = P_AT + PR;                                  // fixed PR: QRS at a constant offset
+    return pWave + g(r - 0.022, 0.009, -0.11) + g(r, 0.011, 1) + g(r + 0.030, 0.013, -0.26) + g(r + 0.20, 0.050, 0.27);
   };
+  const traceY = u => H * 0.70 - ecg(u) * H * 0.58;
   const tick = () => {
     const st = state && state.qid === q.id && typeof state.startedAt === "number" ? state : null;
     const dur = st?.dur ?? ROUND_MS;
@@ -259,18 +267,17 @@ function startTimer(q) {
     $("#secs").classList.toggle("alarm", alarm);
     ctx.clearRect(0, 0, W, H);
     ctx.strokeStyle = "rgba(147,174,181,0.12)"; ctx.lineWidth = 2;
-    for (let x = 0; x <= W; x += W / 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let x = 0; x <= W; x += W / (BEATS * 2)) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     ctx.strokeStyle = alarm ? "#ff5c6c" : "#3ddc84"; ctx.lineWidth = 5; ctx.lineJoin = "round";
     ctx.beginPath();
     const headX = frac * W;
-    for (let x = 0; x <= headX; x += 3) {
-      const tsec = (x / W) * (dur / 1000);
-      const y = H * 0.72 - ecg(tsec % 1) * H * 0.62;
+    for (let x = 0; x <= headX; x += 2) {
+      const y = traceY(x / W);
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
     ctx.fillStyle = alarm ? "#ff5c6c" : "#3ddc84";
-    ctx.beginPath(); ctx.arc(headX, H * 0.72 - ecg(((frac * dur) / 1000) % 1) * H * 0.62, 8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(headX, traceY(headX / W), 8, 0, 7); ctx.fill();
     if (st && remain <= 0) { reveal(q); return; }
     raf = requestAnimationFrame(tick);
   };
@@ -472,6 +479,89 @@ function lobbyBoard() {
     rows.length > 8 ? h("p", { class: "more", text: `+ ${rows.length - 8} more` }) : null);
 }
 
+/* ---------------- standings trail ---------------- */
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}, ...kids) => {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+// Eight categorical hues, in fixed order, validated for this dark surface.
+const TRAIL_HUES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
+const TRAIL_CAP = 12;   // deepest rank the y axis draws; worse ranks sit on the bottom line
+
+// Cumulative standings after each scored question, rebuilt from the per-question
+// results, so the trail is right even for a game that is already under way.
+function trailSnapshots() {
+  const played = QUESTIONS.filter(q => results[q.id] && Object.keys(results[q.id]).length);
+  if (!played.length) return null;
+  const ids = Object.keys(players), totals = {};
+  const cols = played.map(q => {
+    const res = results[q.id];
+    ids.forEach(id => { totals[id] = (totals[id] || 0) + (res[id]?.p || 0); });
+    const snap = standings({ ...totals }, players);
+    return { n: QUESTION_BY_ID[q.id].number, rank: Object.fromEntries(snap.map(r => [r.id, r.rank])), leader: snap[0] };
+  });
+  return { cols, final: standings(totals, players) };
+}
+
+function renderTrail() {
+  const box = $("#trail");
+  box.replaceChildren();
+  box.append(h("h2", { text: "Rank after each question" }));
+  const data = trailSnapshots();
+  if (!data) {
+    box.append(h("p", { class: "trail-sub", text: "Nothing to plot yet. The trail fills in once the first round has been scored." }));
+    return;
+  }
+  const all = data.final, top = all.slice(0, 8), cols = data.cols, n = cols.length;
+  box.append(h("p", { class: "trail-sub", text: top.length < all.length
+    ? `The leading ${top.length} of ${all.length} players. S or Esc closes.`
+    : `${all.length} ${all.length === 1 ? "player" : "players"}. S or Esc closes.` }));
+
+  const W = 1180, H = 500, L = 56, R = 330, T = 26, B = 46;
+  const plotW = W - L - R, plotH = H - T - B;
+  const deepest = Math.max(2, ...top.flatMap(r => cols.map(c => c.rank[r.id] || all.length)));
+  const worst = Math.min(deepest, TRAIL_CAP);
+  const X = i => (n === 1 ? L + plotW : L + (plotW * i) / (n - 1));
+  const Y = rank => T + (plotH * (Math.min(rank, worst) - 1)) / Math.max(1, worst - 1);
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, class: "trail-chart", role: "img",
+    "aria-label": `Rank after each question for the leading ${top.length} of ${all.length} players` });
+
+  const step = worst <= 10 ? 1 : 5;
+  for (let rk = 1; rk <= worst; rk++) {
+    if (rk !== 1 && rk !== worst && rk % step !== 0) continue;
+    svg.append(sv("line", { x1: L - 10, x2: L + plotW, y1: Y(rk), y2: Y(rk), stroke: "rgba(147,174,181,.14)", "stroke-width": 1 }));
+    svg.append(sv("text", { x: L - 20, y: Y(rk) + 6, "text-anchor": "end", class: "trail-ax" }, String(rk)));
+  }
+  cols.forEach((c, i) => {
+    svg.append(sv("line", { x1: X(i), x2: X(i), y1: T - 10, y2: T + plotH + 10, stroke: "rgba(147,174,181,.10)", "stroke-width": 1 }));
+    svg.append(sv("text", { x: X(i), y: H - 12, "text-anchor": "middle", class: "trail-ax" }, `Q${c.n}`));
+  });
+  top.forEach((r, i) => {
+    const hue = TRAIL_HUES[i];
+    const pts = cols.map((c, j) => [X(j), Y(c.rank[r.id] || all.length)]);
+    if (pts.length > 1) svg.append(sv("polyline", { points: pts.map(pt => pt.join(",")).join(" "), fill: "none",
+      stroke: hue, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    pts.forEach(([px, py]) => svg.append(sv("circle", { cx: px, cy: py, r: 4.5, fill: hue, stroke: "#112931", "stroke-width": 2 })));
+    const [ex, ey] = pts[pts.length - 1];
+    const name = r.name.length > 20 ? r.name.slice(0, 19) + "\u2026" : r.name;
+    svg.append(sv("circle", { cx: ex + 16, cy: ey, r: 5, fill: hue }));
+    svg.append(sv("text", { x: ex + 30, y: ey + 6, class: "trail-name" }, `${r.rank}. ${name}`));
+    svg.append(sv("text", { x: W - 6, y: ey + 6, "text-anchor": "end", class: "trail-score" }, r.score.toLocaleString()));
+  });
+  box.append(svg);
+  if (deepest > TRAIL_CAP) box.append(h("p", { class: "trail-note", text: `Ranks past ${TRAIL_CAP}th are drawn on the bottom line.` }));
+  box.append(h("p", { class: "trail-leaders", text: "Led after each question: " + cols.map(c => `Q${c.n} ${c.leader ? c.leader.name : "\u2014"}`).join("  \u00b7  ") }));
+}
+
+function toggleTrail() {
+  const box = $("#trail");
+  if (box.classList.contains("hidden")) { renderTrail(); box.classList.remove("hidden"); }
+  else box.classList.add("hidden");
+}
+
 function renderLobby(main) {
   const url = joinURL();
   const roster = h("div", { class: "roster" });
@@ -494,6 +584,7 @@ function renderLobby(main) {
       roster,
       h("div", { class: "lobby-tools" },
         h("button", { class: "tool", type: "button", text: hasBots ? "Remove practice players" : "Add 5 practice players", onclick: () => (hasBots ? removeBots() : addBots()) }),
+        h("button", { class: "tool", type: "button", text: "Standings trail", onclick: toggleTrail }),
         h("button", { class: "tool", type: "button", text: "Start a new game", onclick: newGame }),
         h("button", { class: "tool", type: "button", text: "Keys (?)", onclick: () => $("#help").classList.toggle("hidden") }))),
     board,
@@ -528,6 +619,7 @@ addEventListener("keydown", e => {
   else if (k === "f" || k === "F") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   else if (k === "j" || k === "J") toggleJoinPop();
   else if (k === "e" || k === "E") endRound();
+  else if (k === "s" || k === "S") toggleTrail();
   else if (k === "h" || k === "H") { showLive = !showLive; const s = SLIDES[idx]; if (s?.type === "question") updateLive(s); }
   else if (k === "l" || k === "L") goHome();
   else if (k === "?") $("#help").classList.toggle("hidden");
