@@ -162,8 +162,8 @@ export const SLIDES = [
   { type: "cardio", deck: 19, title: "Patients 10–13: who took what", q: "q7",
     items: [
       { who: P10_13[0], dx: "Clonidine", detail: "Bradycardia, hypotension, miosis and respiratory depression" },
-      { who: P10_13[1], dx: "β-blocker", detail: "Bradycardia, hypotension, hypoglycemia, especially non-selective agents like propranolol. Second-highest mortality" },
-      { who: P10_13[2], dx: "Calcium channel blocker", detail: "Profound hypotension, bradycardia, shock, refractory acidosis; hyperglycemia because β-islet cells need calcium to release insulin. Highest mortality", key: true },
+      { who: P10_13[1], dx: "β-blocker", detail: "Bradycardia, hypotension, hypoglycemia, especially non-selective agents like propranolol" },
+      { who: P10_13[2], dx: "Calcium channel blocker", detail: "Profound hypotension, bradycardia, shock, refractory acidosis; hyperglycemia because β-islet cells need calcium to release insulin. The cardiovascular drug class behind the most poisoning deaths", key: true },
       { who: P10_13[3], dx: "ACE inhibitor", detail: "Low lethality; high K⁺ and renal dysfunction, hypotension, can have refractory tachycardia" },
     ]},
 
@@ -174,8 +174,9 @@ export const SLIDES = [
       ["Why high-dose insulin works", "The shocked heart shifts to burning glucose but can't take it up. Insulin restores fuel and contractility; pair it with vasopressors and dextrose."],
       ["Glucagon goes around the β receptor", "It raises cAMP through its own receptor: a reasonable bridge in β-blocker poisoning. Vomiting is common."],
       ["ECMO is a bridge to clearance", "Drug-induced shock reverses once the drug is metabolized, so VA-ECMO can rescue patients who fail maximal therapy."],
+      ["Why these two matter out of proportion", "CCBs and β-blockers are about 40% of cardiovascular drug exposures reported to poison centres but over 65% of the deaths. Of the two, CCBs account for the larger share."],
     ],
-    reading: ["stonge2017", "aha2023", "engebretsen2011"] },
+    reading: ["stonge2017", "aha2023", "engebretsen2011", "dewitt2004"] },
 
   { type: "question", id: "q10", deck: 22, revealDeck: 23, title: "Running low on bicarb",
     stem: "Things are finally starting to settle and most of the patients seem stable. Despite Dr. Marin's best efforts, bicarb pushes are now in short supply.",

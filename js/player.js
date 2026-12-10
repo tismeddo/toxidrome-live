@@ -1,7 +1,7 @@
-import { createBackend, backendMode } from "./backend.js?v=202612101538";
-import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, standings } from "./slides.js?v=202612101538";
-import { chipIdsFor, renderChips, openCard } from "./evidence.js?v=202612101538";
-import { REFS } from "./refs.js?v=202612101538";
+import { createBackend, backendMode } from "./backend.js?v=202612101548";
+import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, standings } from "./slides.js?v=202612101548";
+import { chipIdsFor, renderChips, openCard } from "./evidence.js?v=202612101548";
+import { REFS } from "./refs.js?v=202612101548";
 
 const params = new URLSearchParams(location.search);
 const LKEY = "toxlive-player-" + backendMode();

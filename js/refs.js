@@ -336,6 +336,20 @@ export const REFS = {
   ],
   "bottom": "Pinpoint pupils + apnea + bradycardia without an opioid → clonidine."
  },
+ "dewitt2004": {
+  "tag": "DeWitt 2004",
+  "title": "CCB and \u03b2-blocker toxicity",
+  "badge": "Review",
+  "cite": "DeWitt CR, Waksman JC. Pharmacology, pathophysiology and management of calcium channel blocker and \u03b2-blocker toxicity. Toxicol Rev. 2004;23(4):223-238.",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15898828/",
+  "link_label": "PubMed 15898828",
+  "findings": [
+   "CCBs and \u03b2-blockers are ~40% of cardiovascular drug exposures reported to US poison centres",
+   "They account for >65% of deaths from cardiovascular medications",
+   "Poison-centre data since have put CCBs ahead of \u03b2-blockers for number of deaths"
+  ],
+  "bottom": "The reason this pair gets its own teaching block: a minority of exposures, a majority of the deaths."
+ },
  "stonge2017": {
   "tag": "St-Onge 2017",
   "title": "CCB poisoning: expert consensus",
@@ -519,7 +533,7 @@ export const REFS = {
   "bottom": "Read aVR as well as the QRS: a terminal R ≥3 mm flags sodium-channel blockade."
  }
 };
-export const DECK_CHIPS = {"6": ["chyka2005", "proudfoot2004", "juurlink2015", "stolbach2008", "mccabe2017", "palmer2020"], "7": ["palmer2020", "juurlink2015", "proudfoot2004", "textbooks"], "11": ["eddleston2008", "eddleston2004", "eddleston2009", "pawar2006", "borron2007", "boyer2005"], "12": ["boyer2005", "dunkley2003", "strawn2007", "burns2000", "arens2018", "fda2011", "eddleston2008", "eddleston2004"], "13": ["dunkley2003", "boyer2005", "strawn2007", "textbooks"], "15": ["brent1999", "brent2001", "roberts2015", "ghannoum2023", "kraut2018"], "16": ["kraut2018", "ghannoum2023", "roberts2015", "textbooks"], "19": ["levine2007", "seger2002", "stonge2017", "aha2023"], "21": ["stonge2017", "engebretsen2011", "bailey2003", "gosselin2016", "masson2012", "weiner2020", "aha2023"], "23": ["boehnert1985", "bruccoleri2016", "proudfoot2004", "ghannoum2023", "kraut2018"], "24": ["extrip", "aha2023", "textbooks"]};
+export const DECK_CHIPS = {"6": ["chyka2005", "proudfoot2004", "juurlink2015", "stolbach2008", "mccabe2017", "palmer2020"], "7": ["palmer2020", "juurlink2015", "proudfoot2004", "textbooks"], "11": ["eddleston2008", "eddleston2004", "eddleston2009", "pawar2006", "borron2007", "boyer2005"], "12": ["boyer2005", "dunkley2003", "strawn2007", "burns2000", "arens2018", "fda2011", "eddleston2008", "eddleston2004"], "13": ["dunkley2003", "boyer2005", "strawn2007", "textbooks"], "15": ["brent1999", "brent2001", "roberts2015", "ghannoum2023", "kraut2018"], "16": ["kraut2018", "ghannoum2023", "roberts2015", "textbooks"], "19": ["levine2007", "seger2002", "stonge2017", "aha2023", "dewitt2004"], "21": ["stonge2017", "engebretsen2011", "bailey2003", "gosselin2016", "masson2012", "weiner2020", "aha2023", "dewitt2004"], "23": ["boehnert1985", "bruccoleri2016", "proudfoot2004", "ghannoum2023", "kraut2018"], "24": ["extrip", "aha2023", "textbooks"]};
 export const REFERENCE_LIST = [
  {
   "cite": "Chyka PA, Seger D, Krenzelok EP, Vale JA; AACT/EAPCCT. Position paper: single-dose activated charcoal. Clin Toxicol (Phila). 2005;43(2):61-87.",
@@ -616,6 +630,10 @@ export const REFERENCE_LIST = [
  {
   "cite": "Seger DL. Clonidine toxicity revisited. J Toxicol Clin Toxicol. 2002;40(2):145-155.",
   "url": "https://pubmed.ncbi.nlm.nih.gov/12126186/"
+ },
+ {
+  "cite": "DeWitt CR, Waksman JC. Pharmacology, pathophysiology and management of calcium channel blocker and \u03b2-blocker toxicity. Toxicol Rev. 2004;23(4):223-238.",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15898828/"
  },
  {
   "cite": "St-Onge M, Anseeuw K, Cantrell FL, et al. Experts consensus recommendations for the management of calcium channel blocker poisoning in adults. Crit Care Med. 2017;45(3):e306-e315.",

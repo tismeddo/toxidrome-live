@@ -199,6 +199,15 @@ h1.slide-title { font-family: var(--display); font-weight: 600; font-size: 60px;
 .read-tile .rt span { color: var(--muted); font-size: 17px; }
 .bg-points.tight { gap: 16px; }
 .bg-points.tight p { font-size: 21px; }
+/* a sixth point, or a fourth QR, needs one step down to stay on the slide */
+.bg.dense .bg-points { gap: 12px; }
+.bg.dense .bg-points h3 { font-size: 26px; margin-bottom: 2px; }
+.bg.dense .bg-points p { font-size: 19px; line-height: 1.36; }
+.bg.dense .reading h3 { font-size: 26px; }
+.bg.dense .reading-sub { font-size: 16px; margin-bottom: 10px; }
+.bg.dense .read-tile { grid-template-columns: 112px 1fr; gap: 14px; padding: 8px; margin-bottom: 9px; }
+.bg.dense .read-tile .rt b { font-size: 19px; }
+.bg.dense .read-tile .rt span { font-size: 16px; }
 
 /* home button */
 .home-btn { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px;

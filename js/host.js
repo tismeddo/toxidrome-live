@@ -1,8 +1,8 @@
-import { createBackend, backendMode } from "./backend.js?v=202612101538";
-import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, ROUND_MS, scoreFor, standings } from "./slides.js?v=202612101538";
-import { REFERENCE_LIST } from "./refs.js?v=202612101538";
-import { chipIdsFor, renderChips, closeCard, cardOpen, openCard } from "./evidence.js?v=202612101538";
-import { REFS } from "./refs.js?v=202612101538";
+import { createBackend, backendMode } from "./backend.js?v=202612101548";
+import { SLIDES, QUESTIONS, QUESTION_BY_ID, LETTERS, ROUND_MS, scoreFor, standings } from "./slides.js?v=202612101548";
+import { REFERENCE_LIST } from "./refs.js?v=202612101548";
+import { chipIdsFor, renderChips, closeCard, cardOpen, openCard } from "./evidence.js?v=202612101548";
+import { REFS } from "./refs.js?v=202612101548";
 
 const MODE = backendMode();
 const SKEY = "toxlive-host-v1-" + MODE;
@@ -399,7 +399,8 @@ const RENDER = {
   },
   background(main, s) {
     main.append(h("h1", { class: "slide-title", text: s.title }));
-    main.append(h("div", { class: "bg" },
+    const dense = s.points.length > 5 || s.reading.length > 3;
+    main.append(h("div", { class: "bg" + (dense ? " dense" : "") },
       h("div", { class: "bg-points" + (s.points.length > 4 ? " tight" : "") }, s.points.map(([head, text]) => h("section", {}, h("h3", { text: head }), h("p", { text })))),
       h("aside", { class: "reading" },
         h("h3", { text: "Further reading" }),
